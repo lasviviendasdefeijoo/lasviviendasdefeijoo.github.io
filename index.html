@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viviendas de Feijóo</title>
+<meta name="description" content="Contador en vivo de las viviendas construidas de 1.000.000 prometidas. Spoiler: van con retraso.">
+<meta property="og:title" content="¿Cuántas viviendas lleva Feijóo?">
+<meta property="og:description" content="Prometió 1.000.000 en una legislatura. Mira el contador en vivo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lasviviendasdefeijoo.github.io/">
+<meta property="og:image" content="https://lasviviendasdefeijoo.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="0 viviendas construidas de 1.000.000 prometidas. −684 más cada día.">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="¿Cuántas viviendas lleva Feijóo?">
+<meta name="twitter:description" content="Prometió 1.000.000 en una legislatura. Mira el contador en vivo.">
+<meta name="twitter:image" content="https://lasviviendasdefeijoo.github.io/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏚️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111110;
+    --panel: #1c1b19;
+    --line: #2e2c28;
+    --text: #f4f1ea;
+    --muted: #a8a294;
+    --red: #ff3b30;
+    --red-dim: #5a1713;
+    --yellow: #ffcc00;
+    --green: #34c759;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+  .tape {
+    height: 22px;
+    background: repeating-linear-gradient(-45deg, var(--yellow) 0 22px, #111 22px 44px);
+  }
+  .tape span {
+    display: block; text-align: center; font: 800 12px/22px "Inter", sans-serif;
+    letter-spacing: .25em; color: #111; background: var(--yellow);
+    width: max-content; margin: 0 auto; padding: 0 12px;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1, .big, .deficit, .stat b { font-family: "Anton", Impact, "Arial Narrow", sans-serif; font-weight: 400; }
+  h1 {
+    font-size: clamp(2rem, 7vw, 4.2rem); line-height: 1; margin: 0 0 8px;
+    text-transform: uppercase; letter-spacing: .01em; text-align: center;
+  }
+  .sub { text-align: center; color: var(--muted); margin: 0 0 24px; font-size: clamp(1rem, 2.6vw, 1.2rem); }
+  .sub strong { color: var(--text); }
+
+  .hero { text-align: center; }
+  .big {
+    font-size: clamp(7rem, 34vw, 20rem); line-height: .9; margin: 0;
+    font-variant-numeric: tabular-nums; color: var(--text);
+    text-shadow: 0 0 60px rgba(255,255,255,.06);
+  }
+  .big-label { text-transform: uppercase; letter-spacing: .2em; color: var(--muted); font-weight: 600; font-size: .9rem; margin-top: 4px; }
+
+  .deficit-box {
+    margin: 32px auto 0; padding: 20px 16px; border: 2px solid var(--red);
+    background: linear-gradient(180deg, rgba(255,59,48,.12), rgba(255,59,48,.04));
+    border-radius: 14px; text-align: center; max-width: 820px;
+  }
+  .deficit-label { text-transform: uppercase; letter-spacing: .16em; font-weight: 800; font-size: .8rem; color: var(--red); }
+  .deficit {
+    font-size: clamp(2.6rem, 11vw, 6.2rem); line-height: 1.05; color: var(--red);
+    font-variant-numeric: tabular-nums; margin: 6px 0 2px; word-break: break-all;
+  }
+  .deficit small { font-size: .45em; opacity: .75; }
+  .deficit-note { color: var(--muted); font-size: .95rem; }
+  .status { margin-top: 10px; font-weight: 800; color: var(--yellow); }
+
+  .progress { margin: 40px auto 0; max-width: 820px; }
+  .progress-head { display: flex; justify-content: space-between; gap: 12px; font-size: .85rem; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+  .bar { position: relative; height: 34px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: visible; }
+  .bar-should {
+    position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 8px 0 0 8px;
+    background: repeating-linear-gradient(-45deg, var(--red-dim) 0 10px, rgba(255,59,48,.25) 10px 20px);
+  }
+  .bar-real { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--green); border-radius: 8px 0 0 8px; }
+  .bar-marker { position: absolute; top: -8px; bottom: -8px; width: 3px; background: var(--red); left: 0; }
+  .bar-marker::after {
+    content: "debería ir aquí"; position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%);
+    white-space: nowrap; font-size: .72rem; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: .08em;
+  }
+  .bar-marker.right::after { left: auto; right: 0; transform: none; }
+  .bar-marker.left::after { left: 0; transform: none; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 34px; font-size: .85rem; color: var(--muted); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  .stats { margin: 44px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; max-width: 1040px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .stat b { display: block; font-size: clamp(1.8rem, 6vw, 2.4rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: .92rem; }
+  .stat.hot b { color: var(--red); }
+  .stat.warn b { color: var(--yellow); }
+
+  .share { margin: 44px auto 0; text-align: center; }
+  .share h2 { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 1.6rem; margin: 0 0 14px; }
+  .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    appearance: none; border: 0; cursor: pointer; text-decoration: none;
+    font: 800 1rem "Inter", sans-serif; padding: 12px 18px; border-radius: 10px;
+    background: var(--text); color: #111; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn:hover { filter: brightness(.92); }
+  .btn.wa { background: #25d366; }
+  .btn.x { background: #000; color: #fff; border: 1px solid #444; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .toast { margin-top: 10px; min-height: 1.2em; color: var(--green); font-weight: 600; font-size: .9rem; }
+
+  footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 0 16px 32px; }
+  footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="tape"><span>OBRAS · EN · PROCESO</span></div>
+<main>
+  <h1>Viviendas construidas por Feijóo</h1>
+  <p class="sub">Prometió <strong>1.000.000 de viviendas</strong> en una legislatura. Vamos contando.</p>
+
+  <section class="hero" aria-label="Viviendas construidas">
+    <p class="big" id="built">0</p>
+    <div class="big-label">viviendas construidas</div>
+  </section>
+
+  <section class="deficit-box" aria-live="off">
+    <div class="deficit-label">Retraso acumulado respecto a la promesa</div>
+    <div class="deficit" id="deficit">−0</div>
+    <div class="deficit-note">viviendas que ya deberían existir y no existen</div>
+    <div class="status" id="status" hidden></div>
+  </section>
+
+  <section class="progress" aria-label="Progreso">
+    <div class="progress-head">
+      <span id="progReal">Cumplido: 0 %</span>
+      <span id="progShould">Debería llevar: 0 %</span>
+    </div>
+    <div class="bar">
+      <div class="bar-should" id="barShould"></div>
+      <div class="bar-real" id="barReal"></div>
+      <div class="bar-marker" id="barMarker"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--green)"></i>Construido</span>
+      <span><i style="background:repeating-linear-gradient(-45deg,var(--red-dim) 0 4px,rgba(255,59,48,.5) 4px 8px)"></i>Lo que falta para ir al día</span>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Estadísticas">
+    <div class="stat"><b id="sPerDay">684</b><span>viviendas al día que tocaría construir</span></div>
+    <div class="stat"><b id="sPerSec">0,008</b><span>viviendas por segundo (una cada <strong id="sEvery">2 min</strong>)</span></div>
+    <div class="stat hot"><b id="sSession">0</b><span>viviendas de retraso acumuladas desde que abriste esta página</span></div>
+    <div class="stat"><b id="sDays">0</b><span>días de legislatura transcurridos</span></div>
+    <div class="stat"><b id="sLeft">1.461</b><span>días que quedan para el millón</span></div>
+    <div class="stat warn"><b id="sEnd">∞</b><span id="sEndLabel">año en que acabaría al ritmo actual</span></div>
+    <div class="stat"><b id="sNeeded">684</b><span>viviendas/día necesarias a partir de ahora para cumplir</span></div>
+    <div class="stat"><b id="sPct">0 %</b><span>de la promesa cumplida</span></div>
+  </section>
+
+  <section class="share">
+    <h2>Compártelo antes de que suba más</h2>
+    <div class="btns">
+      <a class="btn x" id="shareX" target="_blank" rel="noopener">Compartir en X</a>
+      <a class="btn wa" id="shareWa" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="btn" id="shareNative" hidden>Compartir…</button>
+      <button class="btn ghost" id="copy">Copiar enlace</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </section>
+</main>
+<footer>
+  <p>Web satírica / parodia. No afiliada a ningún partido político.</p>
+  <p id="cfgNote"></p>
+</footer>
+
+<script>
+  // ========= CONFIGURACIÓN (edita aquí) =========
+  const CONFIG = {
+    START_DATE: "2026-12-01T00:00:00+01:00", // día 0 de la legislatura
+    PROMISE: 1_000_000,                      // viviendas prometidas
+    YEARS: 4,                                // duración legislatura
+    BUILT: 0,                                // viviendas realmente construidas
+  };
+  // Para pruebas: ?start=2025-01-01&built=1234 sobreescribe la config.
+  // ==============================================
+
+  const params = new URLSearchParams(location.search);
+  const START = new Date(params.get("start") || CONFIG.START_DATE).getTime();
+  const BUILT = Math.max(0, Number(params.get("built") ?? CONFIG.BUILT) || 0);
+  const PROMISE = CONFIG.PROMISE;
+  const DAY = 86400000;
+  const TOTAL_MS = CONFIG.YEARS * 365.25 * DAY;
+  const END = START + TOTAL_MS;
+  const PER_DAY = PROMISE / (TOTAL_MS / DAY);
+  const PER_SEC = PER_DAY / 86400;
+  const LOADED = Date.now();
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, d = 0) => n.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
+  const fmtPct = (p) => (p < 0.01 && p > 0 ? fmt(p * 100, 3) : fmt(p * 100, 2)) + " %";
+
+  // Estáticos
+  $("built").textContent = fmt(BUILT);
+  $("sPerDay").textContent = fmt(PER_DAY, 2);
+  $("sPerSec").textContent = fmt(PER_SEC, 4);
+  const secsEach = 1 / PER_SEC;
+  $("sEvery").textContent = secsEach >= 60 ? `${fmt(Math.floor(secsEach / 60))} min ${fmt(Math.round(secsEach % 60))} s` : `${fmt(secsEach, 1)} s`;
+  $("sPct").textContent = fmtPct(BUILT / PROMISE);
+  $("barReal").style.width = Math.min(100, (BUILT / PROMISE) * 100) + "%";
+  $("progReal").textContent = "Cumplido: " + fmtPct(BUILT / PROMISE);
+  $("cfgNote").textContent = "Legislatura contada desde el " +
+    new Date(START).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) +
+    " · " + fmt(PER_DAY, 2) + " viviendas/día durante " + CONFIG.YEARS + " años.";
+
+  function state(now = Date.now()) {
+    const elapsed = Math.min(Math.max(now - START, 0), TOTAL_MS);
+    const should = PROMISE * elapsed / TOTAL_MS;
+    return { now, elapsed, should, deficit: BUILT - should };
+  }
+
+  let lastDeficit = 0;
+  function render() {
+    const s = state();
+    lastDeficit = s.deficit;
+    const status = $("status");
+
+    // Déficit
+    const d = s.deficit;
+    const sign = d < 0 ? "−" : (d > 0 ? "+" : "");
+    const abs = Math.abs(d);
+    const intPart = fmt(Math.floor(abs));
+    const dec = (abs % 1).toFixed(4).slice(1).replace(".", ",");
+    $("deficit").innerHTML = `${sign}${intPart}<small>${dec}</small>`;
+    $("deficit").style.color = d >= 0 ? "var(--green)" : "var(--red)";
+
+    if (s.now < START) {
+      status.hidden = false;
+      const left = START - s.now;
+      status.textContent = `La legislatura aún no ha empezado. Arranca en ${fmt(Math.floor(left / DAY))} d ${fmt(Math.floor(left % DAY / 3600000))} h.`;
+    } else if (s.now >= END) {
+      status.hidden = false;
+      status.textContent = "Legislatura terminada. Contador congelado.";
+    } else {
+      status.hidden = true;
+    }
+
+    // Barra
+    const pShould = s.should / PROMISE;
+    $("barShould").style.width = (pShould * 100) + "%";
+    const marker = $("barMarker");
+    marker.style.left = `calc(${pShould * 100}% - 1.5px)`;
+    marker.classList.toggle("left", pShould < 0.12);
+    marker.classList.toggle("right", pShould > 0.88);
+    $("progShould").textContent = "Debería llevar: " + fmtPct(pShould);
+
+    // Stats
+    const daysElapsed = s.elapsed / DAY;
+    const daysLeft = Math.max(0, (END - Math.max(s.now, START)) / DAY);
+    $("sDays").textContent = fmt(daysElapsed, 1);
+    $("sLeft").textContent = fmt(daysLeft, 1);
+
+    const sessionStart = Math.max(LOADED, START);
+    const sessionEnd = Math.min(s.now, END);
+    $("sSession").textContent = "−" + fmt(Math.max(0, sessionEnd - sessionStart) / 1000 * PER_SEC, 4);
+
+    // Al ritmo actual
+    if (BUILT >= PROMISE) {
+      $("sEnd").textContent = "¡Cumplido!";
+    } else if (BUILT <= 0 || daysElapsed < 1) {
+      $("sEnd").textContent = "∞";
+    } else {
+      const ratePerDay = BUILT / daysElapsed;
+      const finish = new Date(START + (PROMISE / ratePerDay) * DAY);
+      $("sEnd").textContent = finish.getFullYear() > 275000 ? "∞" : String(finish.getFullYear());
+    }
+
+    const remaining = Math.max(0, PROMISE - BUILT);
+    $("sNeeded").textContent = daysLeft > 0 ? fmt(remaining / daysLeft, 0) : (remaining > 0 ? "Imposible" : "0");
+  }
+
+  function shareText() {
+    const def = fmt(Math.floor(Math.abs(lastDeficit)));
+    return `Feijóo prometió 1.000.000 de viviendas. Lleva ${fmt(BUILT)} y acumula un retraso de −${def} viviendas (y subiendo 📈🏚️)`;
+  }
+  function pageUrl() { return location.protocol.startsWith("http") ? location.origin + location.pathname : ""; }
+  function updateShareLinks() {
+    const text = shareText(), url = pageUrl();
+    $("shareX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + (url ? "&url=" + encodeURIComponent(url) : "");
+    $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(text + (url ? " " + url : ""));
+  }
+  $("shareX").addEventListener("pointerdown", updateShareLinks);
+  $("shareWa").addEventListener("pointerdown", updateShareLinks);
+  $("shareX").addEventListener("focus", updateShareLinks);
+  $("shareWa").addEventListener("focus", updateShareLinks);
+
+  if (navigator.share) {
+    $("shareNative").hidden = false;
+    $("shareNative").addEventListener("click", () => {
+      navigator.share({ title: document.title, text: shareText(), url: pageUrl() || undefined }).catch(() => {});
+    });
+  }
+  $("copy").addEventListener("click", async () => {
+    const value = (pageUrl() || shareText());
+    try { await navigator.clipboard.writeText(pageUrl() ? shareText() + " " + pageUrl() : value); toast("Copiado ✔"); }
+    catch { toast("No se pudo copiar"); }
+  });
+  let toastT;
+  function toast(msg) { $("toast").textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => $("toast").textContent = "", 2000); }
+
+  let last = 0;
+  function loop(t) {
+    if (t - last > 80) { render(); last = t; }
+    requestAnimationFrame(loop);
+  }
+  render();
+  updateShareLinks();
+  setInterval(updateShareLinks, 5000);
+  requestAnimationFrame(loop);
+
+  // Expuesto para depurar
+  window.__counter = { state, CONFIG, PER_DAY, PER_SEC, START, END };
+</script>
+</body>
+</html>
