@@ -79,7 +79,11 @@
     font-size: clamp(2.6rem, 11vw, 6.2rem); line-height: 1.05; color: var(--red);
     font-variant-numeric: tabular-nums; margin: 6px 0 2px; word-break: break-all;
   }
-  .deficit small { font-size: .45em; opacity: .75; }
+  .next { max-width: 420px; margin: 14px auto 12px; }
+  .next-bar { height: 6px; background: rgba(255,59,48,.18); border-radius: 3px; overflow: hidden; }
+  .next-fill { height: 100%; width: 0; background: var(--red); border-radius: 3px; }
+  .next-text { margin-top: 6px; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .next-text b { color: var(--red); }
   .deficit-note { color: var(--muted); font-size: .95rem; }
   .status { margin-top: 10px; font-weight: 800; color: var(--yellow); }
 
@@ -141,6 +145,10 @@
     <div class="deficit-label">Retraso acumulado respecto a la promesa</div>
     <div class="deficit" id="deficit">−0</div>
     <div class="deficit-note">viviendas que ya deberían existir y no existen</div>
+    <div class="next" id="next">
+      <div class="next-bar"><div class="next-fill" id="nextFill"></div></div>
+      <div class="next-text">La siguiente vivienda que no se construye cae en <b id="nextSecs">—</b></div>
+    </div>
     <div class="status" id="status" hidden></div>
   </section>
 
@@ -242,10 +250,18 @@
     const d = s.deficit;
     const sign = d < 0 ? "−" : (d > 0 ? "+" : "");
     const abs = Math.abs(d);
-    const intPart = fmt(Math.floor(abs));
-    const dec = (abs % 1).toFixed(4).slice(1).replace(".", ",");
-    $("deficit").innerHTML = `${sign}${intPart}<small>${dec}</small>`;
+    $("deficit").textContent = sign + fmt(Math.floor(abs));
     $("deficit").style.color = d >= 0 ? "var(--green)" : "var(--red)";
+
+    // Progreso hacia la siguiente vivienda de retraso
+    const running = s.now >= START && s.now < END;
+    $("next").hidden = !running;
+    if (running) {
+      const frac = s.should % 1;
+      const secs = Math.ceil((1 - frac) / PER_SEC);
+      $("nextFill").style.width = (frac * 100) + "%";
+      $("nextSecs").textContent = secs >= 60 ? `${Math.floor(secs / 60)} min ${String(secs % 60).padStart(2, "0")} s` : `${secs} s`;
+    }
 
     if (s.now < START) {
       status.hidden = false;
